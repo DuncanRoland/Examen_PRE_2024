@@ -43,7 +43,7 @@ Veel succes!
 - Streams (IO) en asynchroon programmeren
 
 ## UML-schema
-![Klassendiagram](opgave/uml-sche``ma.png)
+![Klassendiagram](opgave/uml-schema.png)
 ## Uitwerking
 ### Algemeen
 Het klassendiagram moet exact nagemaakt worden op basis van de geziene leerstof. 

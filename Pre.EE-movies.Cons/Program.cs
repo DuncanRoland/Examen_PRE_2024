@@ -17,6 +17,8 @@ class Program
 
     private void Run()
     {
+        PrintSectionHeader("MANUAL TEST DATA");
+
         // Create a director
         Director director = new Director("Henk Deboer", new DateTime(2000, 1, 1));
         Director directorHorror = new Director("Stanley Kubrick", new DateTime(1980, 5, 16));
@@ -90,11 +92,11 @@ class Program
         // Create unreleased movie
         Movie tripleX = new Movie("tripleX", "Action", DateTime.Now.AddDays(10), 10, director);
 
-// Movieservice tests
+        // Movieservice tests
         List<Movie> movieList = new List<Movie>();
         MovieService movieService = new MovieService("Service", "Service", DateTime.Now, 0, director, movieList);
 
-// Add a released movie
+        // Add a released movie
         try
         {
             movieService.AddMovie(inception);
@@ -105,7 +107,7 @@ class Program
             Console.WriteLine($"Failed to add Inception: {ex.Message}");
         }
 
-// Try to add the same movie again (should fail)
+        // Try to add the same movie again (should fail)
         try
         {
             movieService.AddMovie(inception);
@@ -116,7 +118,7 @@ class Program
             Console.WriteLine($"Duplicate add failed as expected: {ex.Message}");
         }
 
-// Try to add an unreleased movie (should fail)
+        // Try to add an unreleased movie (should fail)
         try
         {
             movieService.AddMovie(tripleX);
@@ -127,7 +129,7 @@ class Program
             Console.WriteLine($"Unreleased add failed as expected: {ex.Message}");
         }
 
-// Now release the movie and continue with other tests
+        // Now release the movie and continue with other tests
         Console.WriteLine($"Before release: {tripleX.ReleaseDate}");
         tripleX.ReleaseMovie();
         Console.WriteLine($"After release: {tripleX.ReleaseDate}");
@@ -139,7 +141,7 @@ class Program
         MovieService cinemaMovieService =
             new MovieService("CinemaService", "Service", DateTime.Now, 1, director, cinemaMovies);
 
-// Test Cinema constructor and SetCinemaName
+        // Test Cinema constructor and SetCinemaName
         Cinema cinema = new Cinema("Kinepolis", cinemaMovieService);
         Console.WriteLine($"Initial Cinema Name: {cinema.CinemaName}");
 
@@ -168,8 +170,7 @@ class Program
             Console.WriteLine($"Failed to play Inception: {ex.Message}");
         }
 
-
-// 1. Create a list of Animation objects
+        // 1. Create a list of Animation objects
         List<Animation> animations = new List<Animation>
         {
             new Animation("A", "Animation", DateTime.Now, 0, director, "Pixar", AnimationType.TwoD),
@@ -179,7 +180,7 @@ class Program
             new Animation("E", "Animation", DateTime.Now, 0, director, null, AnimationType.TwoD)
         };
 
-// 2. Test GetAllAnimationStudios
+        // 2. Test GetAllAnimationStudios
         List<string> studios = animations.GetAllAnimationStudios();
         Console.WriteLine("Distinct Animation Studios:");
         foreach (string studio in studios)
@@ -187,7 +188,7 @@ class Program
             Console.WriteLine(studio);
         }
 
-// 3. Test GetAllAnimationMoviesByAnimationType
+        // 3. Test GetAllAnimationMoviesByAnimationType
         List<Animation> twoDAnimations = animations.GetAllAnimationMoviesByAnimationType(AnimationType.TwoD);
         Console.WriteLine("2D Animations:");
         foreach (Animation animation in twoDAnimations)
@@ -213,7 +214,7 @@ class Program
             }
         };
 
-// Set visitor count close to 250 BEFORE playing the movie
+        // Set visitor count close to 250 BEFORE playing the movie
         Movie tinkerbell = new Movie("Tinkerbell", "Drama", DateTime.Now, 12, director);
         Actor emma = new Actor("Emma Watson", new DateTime(1990, 4, 15));
         tinkerbell.AddActor(emma);
@@ -228,9 +229,7 @@ class Program
             Console.WriteLine($"Failed to add tinkerbell: {ex.Message}");
         }
 
-// Now you can safely play the movie
-
-
+        // Now you can safely play the movie
         tinkerbell.SetVisitorCount(300);
         try
         {
@@ -244,7 +243,7 @@ class Program
         // Subscribe to the NewMovieEvent
         cinema.NewMovieEvent += (sender, e) => e.Movie.OnNewMovieAdded(sender, e);
 
-// Add a new movie that is not already in the cinema's list
+        // Add a new movie that is not already in the cinema's list
         Movie interstellar = new Movie("Interstellar", "Sci-Fi", DateTime.Now, 12, director);
 
         try
@@ -275,18 +274,18 @@ class Program
         Horror horrorMovie2 = new Horror("The Shining", "Horror", new DateTime(2023, 10, 31), 16, directorHorror, 9);
         movieService.AddMovie(horrorMovie2);
 
-// Add the test actor to another movie
+        // Add the test actor to another movie
         fridayThe13Th.AddActor(actor);
 
-// Add a movie with a different director
-        Movie otherDirectorMovie = new Movie("Not Another Teen Movie", "Comedy", new DateTime(2015, 5, 20), 12, directorHorror);
+        // Add a movie with a different director
+        Movie otherDirectorMovie =
+            new Movie("Not Another Teen Movie", "Comedy", new DateTime(2015, 5, 20), 12, directorHorror);
         movieService.AddMovie(otherDirectorMovie);
 
-// Add an unreleased movie
+        // Add an unreleased movie
         Movie unreleased = new Movie("Future Hit", "Action", DateTime.Now.AddDays(30), 12, director);
         unreleased.ReleaseMovie(); // Set release date to future
         movieService.AddMovie(unreleased);
-
 
         // test linq queries in movieservice
         // Test GetMovieByTitle
@@ -300,51 +299,153 @@ class Program
             Console.WriteLine("GetMovieByTitle failed: " + ex.Message);
         }
 
-// Test GetMovieWithMostVisitors
+        // Test GetMovieWithMostVisitors
         Movie mostVisitors = movieService.GetMovieWithMostVisitors();
         Console.WriteLine("GetMovieWithMostVisitors: " + mostVisitors.Title + " (" + mostVisitors.VisitorCount +
                           " visitors)");
 
-// Test GetMoviesByActor
+        // Test GetMoviesByActor
         IEnumerable<Movie> moviesByActor = movieService.GetMoviesByActor(actor);
         Console.WriteLine("GetMoviesByActor:");
         foreach (Movie m in moviesByActor)
             Console.WriteLine("- " + m.Title);
 
-// Test GetMoviesByDirector
+        // Test GetMoviesByDirector
         IEnumerable<Movie> moviesByDirector = movieService.GetMoviesByDirector(director);
         Console.WriteLine("GetMoviesByDirector:");
         foreach (Movie m in moviesByDirector)
             Console.WriteLine("- " + m.Title);
 
-// Test GetAllDirectors
+        // Test GetAllDirectors
         IEnumerable<Director> allDirectors = movieService.GetAllDirectors();
         Console.WriteLine("GetAllDirectors:");
         foreach (Director d in allDirectors)
             Console.WriteLine("- " + d.Name);
 
-// Test GetMoviesBetweenReleaseYear
+        // Test GetMoviesBetweenReleaseYear
         IEnumerable<Movie> moviesBetweenYears = movieService.GetMoviesBetweenReleaseYear(2000, 2020);
         Console.WriteLine("GetMoviesBetweenReleaseYear (2000-2020):");
         foreach (Movie m in moviesBetweenYears)
             Console.WriteLine("- " + m.Title + " (" + m.ReleaseDate.Year + ")");
 
-// Test GetHorrorMoviesWhereScareFactorIsGreaterThan
+        // Test GetHorrorMoviesWhereScareFactorIsGreaterThan
         IEnumerable<Horror> horrorMovies = movieService.GetHorrorMoviesWhereScareFactorIsGreaterThan(5);
         Console.WriteLine("GetHorrorMoviesWhereScareFactorIsGreaterThan(5):");
         foreach (Horror h in horrorMovies)
             Console.WriteLine("- " + h.Title + " (ScareFactor: " + h.ScareFactor + ")");
 
-// Test GetUnreleasedMovies
+        // Test GetUnreleasedMovies
         IEnumerable<Movie> unreleasedMovies = movieService.GetUnreleasedMovies();
         Console.WriteLine("GetUnreleasedMovies:");
         foreach (Movie m in unreleasedMovies)
             Console.WriteLine("- " + m.Title + " (Release: " + m.ReleaseDate + ")");
+
+        PrintSectionFooter();
+
+        /*// Run JSON-loading/streaming last and clearly mark its output
+        PrintSectionHeader("JSON LOADED DATA (streamed last)", ConsoleColor.Yellow);
+        CinemaAsyncTestProgram.Main().GetAwaiter().GetResult();
+        PrintSectionFooter();*/
+        // Run JSON-loading/streaming last and clearly mark its output
+        PrintSectionHeader("JSON LOADED DATA (streamed last)", ConsoleColor.Yellow);
+        DisplayJsonLoadedData(cinema, "movies.json");
+        PrintSectionFooter();
     }
 
-    private void DisplayMovieDetails(Movie movie)
+    /*private void DisplayMovieDetails(Movie movie)
     {
         Console.WriteLine(
             $"Movie: {movie.Title}, Genre: {movie.Genre}, Release Date: {movie.ReleaseDate.ToShortDateString()}, Min Age: {movie.MinAge}, Director: {movie.DirectorMovie.Name}, Actors: {string.Join(", ", movie.Actors.ConvertAll(a => a.Name))}");
+    }*/
+
+    private void DisplayMovieDetails(IMovie movie)
+    {
+        if (movie == null)
+        {
+            Console.WriteLine("Movie: <null>");
+            return;
+        }
+
+        if (movie is Movie m)
+        {
+            var actorNames = m.Actors != null ? string.Join(", ", m.Actors.ConvertAll(a => a.Name)) : "None";
+            var directorName = m.DirectorMovie != null ? m.DirectorMovie.Name : "Unknown";
+
+            Console.WriteLine(
+                $"Movie: {m.Title}, Genre: {m.Genre}, Release Date: {m.ReleaseDate.ToShortDateString()}, Min Age: {m.MinAge}, Director: {directorName}, Actors: {actorNames}");
+        }
+        else
+        {
+            // Fallback if a loaded IMovie is not a Movie-derived type
+            Console.WriteLine(
+                $"Movie (runtime: {movie.GetType().Name}): Title: {movie?.GetType().GetProperty("Title")?.GetValue(movie) ?? "N/A"}");
+        }
+    }
+
+    private void DisplayJsonLoadedData(Cinema cinema, string path)
+    {
+        List<IMovie> loaded;
+        try
+        {
+            loaded = cinema.LoadMoviesAsync(path, "json").GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to load JSON: {ex.Message}");
+            return;
+        }
+
+        Console.WriteLine($"Loaded {loaded.Count} movies from {path}.");
+        foreach (var movie in loaded)
+        {
+            DisplayMovieDetails(movie);
+        }
+
+        // Animations (using your extension methods)
+        var animations = loaded.GetAnimationMovies();
+        PrintSectionHeader("ANIMATIONS (from JSON)", ConsoleColor.Green);
+        if (animations.Count == 0)
+        {
+            Console.WriteLine("No animation movies found.");
+        }
+        else
+        {
+            foreach (var a in animations)
+                DisplayMovieDetails(a);
+        }
+
+        PrintSectionFooter();
+
+        // Horrors (using your extension methods)
+        var horrors = loaded.GetHorrorMovies();
+        PrintSectionHeader("HORRORS (from JSON)", ConsoleColor.Red);
+        if (horrors.Count == 0)
+        {
+            Console.WriteLine("No horror movies found.");
+        }
+        else
+        {
+            foreach (var h in horrors)
+                DisplayMovieDetails(h);
+        }
+
+        PrintSectionFooter();
+    }
+
+    private void PrintSectionHeader(string title, ConsoleColor color = ConsoleColor.Cyan)
+    {
+        Console.WriteLine();
+        Console.ForegroundColor = color;
+        Console.WriteLine(new string('=', 60));
+        Console.WriteLine($"  {title}");
+        Console.WriteLine(new string('=', 60));
+        Console.ResetColor();
+    }
+
+    private void PrintSectionFooter()
+    {
+        Console.WriteLine();
+        Console.WriteLine(new string('-', 60));
+        Console.WriteLine();
     }
 }
