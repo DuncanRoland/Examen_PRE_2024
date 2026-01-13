@@ -387,7 +387,7 @@ class Program
         List<IMovie> loaded;
         try
         {
-            loaded = cinema.LoadMoviesAsync(path, "json").GetAwaiter().GetResult();
+            loaded = cinema.LoadMoviesAsync(path, "json").GetAwaiter().GetResult(); 
         }
         catch (Exception ex)
         {
