@@ -348,7 +348,7 @@ class Program
         PrintSectionFooter();*/
         // Run JSON-loading/streaming last and clearly mark its output
         PrintSectionHeader("JSON LOADED DATA (streamed last)", ConsoleColor.Yellow);
-        DisplayJsonLoadedData(cinema, "movies.json");
+        RunJsonLoadedTests(cinema, "movies.json", director, actor);
         PrintSectionFooter();
     }
 
@@ -382,12 +382,148 @@ class Program
         }
     }
 
-    private void DisplayJsonLoadedData(Cinema cinema, string path)
+    private void RunJsonLoadedTests(Cinema cinema, string path, Director director, Actor actor)
     {
         List<IMovie> loaded;
         try
         {
-            loaded = cinema.LoadMoviesAsync(path, "json").GetAwaiter().GetResult(); 
+            loaded = cinema.LoadMoviesAsync(path, "json").GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to load JSON: {ex.Message}");
+            return;
+        }
+
+        Console.WriteLine($"Loaded {loaded.Count} movies from {path}.");
+        foreach (var movie in loaded)
+            DisplayMovieDetails(movie);
+
+        // Ensure we have concrete Movie instances for MovieService / LINQ queries
+        var concreteMovies = loaded.OfType<Movie>().ToList();
+        if (concreteMovies.Count == 0)
+        {
+            Console.WriteLine("No concrete Movie objects found in JSON.");
+            return;
+        }
+
+        // Create a MovieService over the loaded movies and run the same LINQ tests
+        var jsonMovieService = new MovieService("JsonService", "Json", DateTime.Now, 0, director, concreteMovies);
+
+        // Test GetMovieByTitle
+        try
+        {
+            var m = jsonMovieService.GetMovieByTitle("Inception");
+            Console.WriteLine("JSON GetMovieByTitle: " + m.Title);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetMovieByTitle failed: " + ex.Message);
+        }
+
+        // Test GetMovieWithMostVisitors
+        try
+        {
+            var mostVisitors = jsonMovieService.GetMovieWithMostVisitors();
+            Console.WriteLine("JSON GetMovieWithMostVisitors: " + mostVisitors.Title + " (" +
+                              mostVisitors.VisitorCount + " visitors)");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetMovieWithMostVisitors failed: " + ex.Message);
+        }
+
+        // Test GetMoviesByActor
+        try
+        {
+            var moviesByActor = jsonMovieService.GetMoviesByActor(actor);
+            Console.WriteLine("JSON GetMoviesByActor:");
+            foreach (var mm in moviesByActor)
+                Console.WriteLine("- " + mm.Title);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetMoviesByActor failed: " + ex.Message);
+        }
+
+        // Test GetMoviesByDirector
+        try
+        {
+            var moviesByDirector = jsonMovieService.GetMoviesByDirector(director);
+            Console.WriteLine("JSON GetMoviesByDirector:");
+            foreach (var mm in moviesByDirector)
+                Console.WriteLine("- " + mm.Title);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetMoviesByDirector failed: " + ex.Message);
+        }
+
+        // Test GetAllDirectors
+        try
+        {
+            var dirs = jsonMovieService.GetAllDirectors();
+            Console.WriteLine("JSON GetAllDirectors:");
+            foreach (var d in dirs)
+                Console.WriteLine("- " + d.Name);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetAllDirectors failed: " + ex.Message);
+        }
+
+        // Test GetMoviesBetweenReleaseYear
+        try
+        {
+            var between = jsonMovieService.GetMoviesBetweenReleaseYear(2000, 2025);
+            Console.WriteLine("JSON GetMoviesBetweenReleaseYear (2000-2025):");
+            foreach (var mm in between)
+                Console.WriteLine("- " + mm.Title + " (" + mm.ReleaseDate.Year + ")");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetMoviesBetweenReleaseYear failed: " + ex.Message);
+        }
+
+        // Test GetHorrorMoviesWhereScareFactorIsGreaterThan
+        try
+        {
+            var horrors = jsonMovieService.GetHorrorMoviesWhereScareFactorIsGreaterThan(5);
+            Console.WriteLine("JSON GetHorrorMoviesWhereScareFactorIsGreaterThan(5):");
+            foreach (var h in horrors)
+                Console.WriteLine("- " + h.Title + " (ScareFactor: " + h.ScareFactor + ")");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetHorrorMoviesWhereScareFactorIsGreaterThan failed: " + ex.Message);
+        }
+
+        // Test GetUnreleasedMovies
+        try
+        {
+            var unreleased = jsonMovieService.GetUnreleasedMovies();
+            Console.WriteLine("JSON GetUnreleasedMovies:");
+            foreach (var mm in unreleased)
+                Console.WriteLine("- " + mm.Title + " (Release: " + mm.ReleaseDate + ")");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("JSON GetUnreleasedMovies failed: " + ex.Message);
+        }
+
+        // Keep existing extension-based checks (animations / horrors) if desired
+        var animations = loaded.GetAnimationMovies();
+        Console.WriteLine($"JSON Animations found: {animations.Count}");
+        var horrorsFromExt = loaded.GetHorrorMovies();
+        Console.WriteLine($"JSON Horrors found: {horrorsFromExt.Count}");
+    }
+
+    /*private void DisplayJsonLoadedData(Cinema cinema, string path)
+    {
+        List<IMovie> loaded;
+        try
+        {
+            loaded = cinema.LoadMoviesAsync(path, "json").GetAwaiter().GetResult();
         }
         catch (Exception ex)
         {
@@ -430,7 +566,7 @@ class Program
         }
 
         PrintSectionFooter();
-    }
+    }*/
 
     private void PrintSectionHeader(string title, ConsoleColor color = ConsoleColor.Cyan)
     {
