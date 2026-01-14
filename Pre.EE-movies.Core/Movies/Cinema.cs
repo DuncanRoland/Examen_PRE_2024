@@ -12,9 +12,9 @@ public class Cinema : ICinema
     private Random _random;
 
     // Event for giving awards
-    public event EventHandler<Movie> GiveAwardEvent;
-    public event EventHandler<NewMovieEventArgs> NewMovieEvent;
-    public event EventHandler<PlayMovieEventArgs> PlayMovieEvent;
+    public event EventDelegates.GiveAwardEventHandler GiveAwardEvent;
+    public event EventDelegates.NewMovieEventHandler NewMovieEvent;
+    public event EventDelegates.PlayMovieEventHandler PlayMovieEvent;
     
     // IO streams
     public List<IMovie> Movies { get; private set; } = new List<IMovie>();
